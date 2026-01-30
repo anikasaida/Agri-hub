@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Earnings | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow
+               px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">
+        🚜 Smart Agri | Renter Panel
+    </h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-green-100">Renter</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow"
+             th:text="${initial}">
+            R
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🚜 Renter Menu</div>
+
+        <a th:href="@{/renter/dashboard}" class="menu">📊 Dashboard</a>
+        <a th:href="@{/renter/equipment}" class="menu">🚜 My Equipment</a>
+        <a th:href="@{/renter/bookings}" class="menu">📥 Booking Requests</a>
+        <a th:href="@{/renter/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/renter/earnings}" class="menu active">💰 Earnings</a>
+        <a th:href="@{/renter/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8 animate-fade">
+
+        <!-- HEADER -->
+        <section class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">💰 Earnings</h2>
+                <p class="text-sm text-gray-500">Manage rental income & payment records</p>
+            </div>
+
+            <button onclick="openModal()"
+                    class="bg-green-600 text-white px-5 py-2 rounded-lg shadow hover:bg-green-700 transition">
+                ➕ Add Earning
+            </button>
+        </section>
+
+        <!-- ================= SUMMARY ================= -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div class="summary-card">
+                <p class="label">Today</p>
+                <h3>৳ <span th:text="${today}">0</span></h3>
+            </div>
+
+            <div class="summary-card">
+                <p class="label">This Month</p>
+                <h3>৳ <span th:text="${month}">0</span></h3>
+            </div>
+
+            <div class="summary-card">
+                <p class="label">Last Month</p>
+                <h3>৳ <span th:text="${lastMonth}">0</span></h3>
+            </div>
+
+            <div class="summary-card highlight">
+                <p class="label">Total Earnings</p>
+                <h3>৳ <span th:text="${total}">0</span></h3>
+            </div>
+
+        </section>
+
+        <!-- ================= TABLE ================= -->
+        <section class="bg-white p-6 rounded-xl shadow">
+
+            <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-4">
+                <h3 class="font-semibold text-green-700">📋 Earnings History</h3>
+
+                <div class="relative w-full md:w-72">
+                    <input id="searchEarn" onkeyup="searchEarning()"
+                           placeholder="Search farmer or equipment..."
+                           class="w-full border-2 border-green-300 rounded-lg px-4 py-2 text-sm
+                      focus:border-green-600 focus:ring-2 focus:ring-green-200 outline-none">
+                    <span class="absolute right-3 top-2.5 text-green-500">🔍</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-green-600 text-white">
+                    <tr>
+                        <th class="p-3 text-left">Date</th>
+                        <th class="p-3 text-left">Farmer</th>
+                        <th class="p-3 text-left">Equipment</th>
+                        <th class="p-3 text-left">Days</th>
+                        <th class="p-3 text-left">Amount</th>
+                        <th class="p-3 text-left">Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody id="earnTable" class="divide-y">
+
+                    <tr th:each="e : ${list}" class="hover:bg-green-50">
+                        <td class="p-3" th:text="${e.date}"></td>
+                        <td class="p-3" th:text="${e.farmerName}"></td>
+                        <td class="p-3" th:text="${e.equipmentName}"></td>
+                        <td class="p-3" th:text="${e.days}"></td>
+                        <td class="p-3 font-semibold text-green-700">
+                            ৳ <span th:text="${e.amount}"></span>
+                        </td>
+                        <td class="p-3">
+        <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700">
+            Paid
+        </span>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+<!-- ================= ADD EARNING MODAL ================= -->
+<div id="earnModal"
+     class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50">
+
+    <div class="bg-white w-full max-w-md rounded-xl shadow-xl p-6 animate-scale">
+
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-green-700">➕ Add Earning</h3>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-red-500 text-lg">✕</button>
+        </div>
+
+        <form method="post" th:action="@{/renter/earnings/add}" class="space-y-3 text-sm">
+
+            <input name="farmer" placeholder="Farmer Name"
+                   class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-400 outline-none">
+
+            <input name="equip" placeholder="Equipment"
+                   class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-400 outline-none">
+
+            <input name="days" type="number" placeholder="Days"
+                   class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-400 outline-none">
+
+            <input name="amount" type="number" placeholder="Amount"
+                   class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-400 outline-none">
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeModal()" class="px-4 py-2 bg-gray-200 rounded-lg">Cancel</button>
+                <button type="submit" class="px-5 py-2 bg-green-600 text-white rounded-lg">Save</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;display:block;text-decoration:none;color:#1f2937;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+    .menu:hover{background:#dcfce7}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .summary-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .summary-card h3{color:#166534;font-weight:700}
+    .summary-card.highlight{background:linear-gradient(135deg,#dcfce7,#86efac)}
+</style>
+
+<script>
+    function openModal(){ document.getElementById("earnModal").classList.remove("hidden"); }
+    function closeModal(){ document.getElementById("earnModal").classList.add("hidden"); }
+
+    function searchEarning(){
+        let input=document.getElementById("searchEarn").value.toLowerCase();
+        document.querySelectorAll("#earnTable tr").forEach(row=>{
+            let farmer=row.cells[1].innerText.toLowerCase();
+            let equip=row.cells[2].innerText.toLowerCase();
+            row.style.display=(farmer.includes(input)||equip.includes(input))?"":"none";
+        });
+    }
+</script>
+
+</body>
+</html>

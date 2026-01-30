@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Farmer Profile | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- HEADER -->
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a th:href="@{/farmer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/farmer/crops}" class="menu ">🌱 My Crops</a>
+        <a th:href="@{/farmer/land}" class="menu ">🗺️ My Land</a>
+        <a th:href="@{/farmer/marketplace}" class="menu ">🛒 Marketplace</a>
+        <a th:href="@{/farmer/rent}" class="menu">🚜 Rent Equipment</a>
+        <a th:href="@{/farmer/income}" class="menu">💰 Income & Expense</a>
+        <a th:href="@{/farmer/notifications}" class="menu">🔔 Notifications</a>
+        <a th:href="@{/farmer/profile}" class="menu active">👤 Profile</a>
+
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-8 space-y-6">
+
+        <!-- PROFILE CARD -->
+        <div class="bg-white p-6 rounded-xl shadow flex gap-6 items-center">
+
+            <div class="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center text-4xl text-green-700 font-bold">
+                <span th:text="${user.username.substring(0,1).toUpperCase()}">F</span>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700"
+                    th:text="${profile.fullName != null ? profile.fullName : user.username}">Farmer</h2>
+                <p class="text-gray-500">Role: <span th:text="${user.role}">FARMER</span></p>
+            </div>
+
+        </div>
+
+        <!-- PROFILE FORM -->
+        <div class="bg-white p-6 rounded-xl shadow">
+
+            <h3 class="text-lg font-semibold text-green-700 mb-4">👤 Personal Information</h3>
+
+            <form th:action="@{/farmer/profile/update}" method="post">
+
+                <input type="hidden" name="id" th:value="${profile.id}"/>
+
+                <div class="grid md:grid-cols-2 gap-4">
+
+                    <!-- Full Name -->
+                    <div>
+                        <label>Full Name</label>
+                        <div class="flex gap-2">
+                            <input name="fullName" th:value="${profile.fullName}" class="input-field" readonly>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label>Phone</label>
+                        <div class="flex gap-2">
+                            <input name="phone" th:value="${profile.phone}" class="input-field" readonly>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label>Email</label>
+                        <div class="flex gap-2">
+                            <input name="email" th:value="${profile.email}" class="input-field" readonly>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                    <!-- Birth Date -->
+                    <div>
+                        <label>Date of Birth</label>
+                        <div class="flex gap-2">
+                            <input type="date" name="birthDate" th:value="${profile.birthDate}" class="input-field" readonly>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div>
+                        <label>Location</label>
+                        <div class="flex gap-2">
+                            <input name="location" th:value="${profile.location}" class="input-field" readonly>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="md:col-span-2">
+                        <label>Address</label>
+                        <div class="flex gap-2">
+<textarea name="address" class="input-field" rows="3" readonly
+          th:text="${profile.address}"></textarea>
+                            <button type="button" onclick="enableEdit(this)">✏</button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt-6">
+                    <button class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+                        💾 Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+</div>
+
+<!-- STYLES -->
+<style>
+    .menu{
+        display:block;
+        padding:.7rem 1rem;
+        background:white;
+        border-radius:.6rem;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+        transition:.2s;
+        text-decoration:none;
+        color:#1f2937;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .input-field{
+        border:1px solid #ccc;
+        padding:8px;
+        border-radius:6px;
+        width:100%;
+        background:#f9fafb;
+    }
+
+    button[type=button]{
+        background:#e5e7eb;
+        padding:6px 10px;
+        border-radius:6px;
+    }
+</style>
+
+<script>
+    function enableEdit(btn){
+        const input = btn.previousElementSibling;
+        input.removeAttribute("readonly");
+        input.focus();
+        input.style.background="#fff";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Farmer Notifications | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- HEADER -->
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- Overlay -->
+    <div id="overlay" class="fixed inset-0 bg-black/40 hidden z-40" onclick="toggleSidebar()"></div>
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+           class="fixed md:static top-0 left-0 z-50 w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium
+transform -translate-x-full md:translate-x-0 transition duration-300">
+
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a href="/farmer/dashboard" class="menu">🏠 Dashboard</a>
+        <a href="/farmer/crops" class="menu">🌱 My Crops</a>
+        <a href="/farmer/land" class="menu">🗺 My Land</a>
+        <a href="/farmer/marketplace" class="menu">🛒 Marketplace</a>
+        <a href="/farmer/rent" class="menu">🚜 Rent Equipment</a>
+        <a href="/farmer/income" class="menu">💰 Income & Expense</a>
+        <a href="/farmer/notifications" class="menu active">🔔 Notifications</a>
+        <a href="/farmer/profile" class="menu">👤 Profile</a>
+
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-6 md:p-8 space-y-6">
+
+        <section>
+            <h2 class="text-2xl font-semibold text-green-700">🔔 Notifications</h2>
+            <p class="text-sm text-gray-500">Orders, payments, rent & system alerts</p>
+        </section>
+
+        <!-- ACTIONS -->
+        <div class="flex gap-3 flex-wrap">
+            <button class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 text-sm">
+                Mark All Read
+            </button>
+            <button class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 text-sm">
+                Clear All
+            </button>
+        </div>
+
+        <!-- FILTER -->
+        <div class="flex gap-3 flex-wrap">
+            <button class="filter-btn active" data-filter="ALL">All</button>
+            <button class="filter-btn" data-filter="ORDER">Orders</button>
+            <button class="filter-btn" data-filter="PAYMENT">Payments</button>
+            <button class="filter-btn" data-filter="RENT">Rent</button>
+            <button class="filter-btn" data-filter="SYSTEM">System</button>
+        </div>
+
+        <!-- NOTIFICATIONS -->
+        <section class="space-y-4">
+
+            <div class="notify" th:each="n : ${notifications}" th:attr="data-type=${n.type}" th:classappend="${!n.readStatus} ? ' unread'">
+
+                <div>
+                    <p class="title"
+                       th:text="${n.type == 'ORDER'} ? '🧾 Order Request' :
+            (${n.type == 'PAYMENT'} ? '💰 Payment Received' :
+            (${n.type == 'RENT'} ? '🚜 Equipment Rented' :
+            '⚠ System Alert'))">
+                    </p>
+
+
+                    <p class="desc" th:text="${n.message}"></p>
+
+                    <p class="time"
+                       th:text="${#temporals.format(n.createdAt,'dd MMM yyyy HH:mm')}"></p>
+                </div>
+
+                <div class="flex gap-2">
+
+                    <!-- Accept -->
+                    <form th:if="${n.type=='ORDER'}"
+                          th:action="@{/farmer/notifications/{id}/accept(id=${n.id})}"
+                          method="post">
+                        <button class="accept-btn">Accept</button>
+                    </form>
+
+                    <!-- Reject -->
+                    <form th:if="${n.type=='ORDER'}"
+                          th:action="@{/farmer/notifications/{id}/reject(id=${n.id})}"
+                          method="post">
+                        <button class="reject-btn">Reject</button>
+                    </form>
+
+                    <!-- Mark Read -->
+                    <form th:if="${!n.readStatus}"
+                          th:action="@{/farmer/notifications/{id}/read(id=${n.id})}"
+                          method="post">
+                        <button class="mark-btn">Mark Read</button>
+                    </form>
+
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- STYLES -->
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        cursor:pointer;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+        display:block;
+        text-decoration:none;
+        color:#065f46;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .notify{
+        background:white;
+        padding:1rem 1.25rem;
+        border-radius:.75rem;
+        box-shadow:0 6px 16px rgba(0,0,0,.08);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+    .notify.unread{
+        border-left:5px solid #22c55e;
+        background:#f0fdf4;
+    }
+
+    .title{font-weight:600;color:#166534}
+    .desc{font-size:.85rem;color:#4b5563}
+    .time{font-size:.75rem;color:#6b7280}
+
+    .accept-btn{background:#16a34a;color:white;padding:.35rem .6rem;border-radius:.4rem;font-size:.7rem}
+    .reject-btn{background:#ef4444;color:white;padding:.35rem .6rem;border-radius:.4rem;font-size:.7rem}
+    .mark-btn{background:#3b82f6;color:white;padding:.35rem .6rem;border-radius:.4rem;font-size:.7rem}
+
+    .filter-btn{
+        background:white;
+        border:1px solid #22c55e;
+        color:#166534;
+        padding:.35rem .75rem;
+        border-radius:999px;
+        font-size:.8rem;
+    }
+    .filter-btn.active{background:#22c55e;color:white}
+</style>
+
+<!-- JS -->
+<script>
+    function toggleSidebar(){
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        sidebar.classList.toggle("-translate-x-full");
+        overlay.classList.toggle("hidden");
+    }
+
+    /* FILTER SYSTEM */
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+
+            document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+
+            const filter = btn.dataset.filter;
+
+            document.querySelectorAll(".notify").forEach(card => {
+
+                if(filter === "ALL"){
+                    card.style.display = "flex";
+                } else {
+                    if(card.dataset.type === filter){
+                        card.style.display = "flex";
+                    } else {
+                        card.style.display = "none";
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

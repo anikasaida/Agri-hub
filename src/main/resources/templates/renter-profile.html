@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow
+               px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">
+        🚜 Smart Agri | Renter Panel
+    </h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-green-100">Renter</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow"
+             th:text="${initial}">
+            R
+        </div>
+    </div>
+</header>
+
+<div class="flex min-h-screen">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🚜 Renter Menu</div>
+
+        <a th:href="@{/renter/dashboard}" class="menu">📊 Dashboard</a>
+        <a th:href="@{/renter/equipment}" class="menu">🚜 My Equipment</a>
+        <a th:href="@{/renter/bookings}" class="menu">📥 Booking Requests</a>
+        <a th:href="@{/renter/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/renter/earnings}" class="menu ">💰 Earnings</a>
+        <a th:href="@{/renter/profile}" class="menu active">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- ========== MAIN CONTENT ========== -->
+    <main class="flex-1 p-8">
+
+        <form th:action="@{/renter/profile/update}"
+              method="post"
+              enctype="multipart/form-data"
+              class="bg-white rounded-xl shadow p-8">
+
+            <input type="hidden" name="id" th:value="${profile.id}">
+
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+
+                <div class="flex items-center gap-4">
+                    <img th:src="${profile.profileImage != null ?
+                        '/uploads/profile/' + profile.profileImage :
+                        'https://i.pravatar.cc/100'}"
+                         class="w-16 h-16 rounded-full object-cover border">
+
+                    <div>
+                        <h2 class="font-semibold text-lg" th:text="${renter.fullName}">Renter Name</h2>
+                        <p class="text-gray-500 text-sm" th:text="${renter.username}">email@gmail.com</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button"
+                            onclick="enableEdit()"
+                            class="bg-gray-300 px-4 py-2 rounded hover:bg-gray-400">
+                        Edit
+                    </button>
+
+                    <button type="submit"
+                            id="saveBtn"
+                            class="bg-blue-500 text-white px-5 py-2 rounded hidden hover:bg-blue-600">
+                        Save
+                    </button>
+                </div>
+            </div>
+
+            <!-- Image upload -->
+            <div class="mb-6 hidden" id="imgBox">
+                <label class="text-sm text-gray-500">Profile Picture</label>
+                <input type="file" name="imageFile" class="profile-input">
+            </div>
+
+            <!-- Profile fields -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <div>
+                    <label class="text-sm text-gray-500">Full Name</label>
+                    <input class="profile-input" th:value="${renter.fullName}" disabled>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-500">Nick Name</label>
+                    <input class="profile-input" name="nickName"
+                           th:value="${profile.nickName}" disabled>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-500">Gender</label>
+                    <select class="profile-input" name="gender" disabled>
+                        <option value="">Select</option>
+                        <option value="Male" th:selected="${profile.gender=='Male'}">Male</option>
+                        <option value="Female" th:selected="${profile.gender=='Female'}">Female</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-500">Country</label>
+                    <input class="profile-input" name="country"
+                           th:value="${profile.country}" disabled>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-500">Language</label>
+                    <input class="profile-input" name="language"
+                           th:value="${profile.language}" disabled>
+                </div>
+
+                <div>
+                    <label class="text-sm text-gray-500">Time Zone</label>
+                    <input class="profile-input" name="timeZone"
+                           th:value="${profile.timeZone}" disabled>
+                </div>
+
+            </div>
+
+            <!-- Email -->
+            <div class="mt-10">
+                <h3 class="font-semibold mb-3">My email address</h3>
+                <div class="flex items-center gap-3 bg-gray-50 p-4 rounded-lg w-full md:w-1/2">
+                    <div class="bg-blue-500 text-white w-8 h-8 flex items-center justify-center rounded-full">✉</div>
+                    <div>
+                        <p class="text-sm" th:text="${renter.username}"></p>
+                        <p class="text-xs text-gray-400">Account Email</p>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .profile-input{
+        width:100%;
+        margin-top:4px;
+        padding:10px 12px;
+        border:1px solid #e5e7eb;
+        border-radius:8px;
+        background:#f9fafb;
+    }
+</style>
+
+<script>
+    function enableEdit(){
+        document.querySelectorAll(".profile-input").forEach(i=>i.disabled=false);
+        document.getElementById("imgBox").classList.remove("hidden");
+        document.getElementById("saveBtn").classList.remove("hidden");
+    }
+</script>
+
+</body>
+</html>

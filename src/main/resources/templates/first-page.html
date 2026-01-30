@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>AgriConnect | Select Your Role</title>
+
+    <!-- Tailwind CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        /* Entrance animation */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-up {
+            animation: fadeUp 0.9s ease forwards;
+        }
+
+        /* Icon floating animation */
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+            100% { transform: translateY(0); }
+        }
+
+        .float {
+            animation: float 2.5s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-green-100 via-emerald-100 to-green-200 min-h-screen flex items-center justify-center">
+
+<div class="max-w-7xl w-full px-6">
+
+    <!-- Header -->
+    <div class="text-center mb-14 fade-up">
+        <h1 class="text-4xl font-extrabold text-green-900 mb-3 tracking-wide">
+            🌾 AgriConnect Platform
+        </h1>
+        <p class="text-gray-700 text-lg">
+            Choose your role to get started
+        </p>
+    </div>
+
+    <!-- Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8">
+
+        <!-- Card Template -->
+        <div class="fade-up group bg-white rounded-3xl shadow-lg p-7 text-center
+                    transition-all duration-500 ease-in-out
+                    hover:scale-105 hover:-rotate-1 hover:shadow-2xl
+                    hover:ring-4 hover:ring-green-300">
+
+            <div class="text-5xl mb-4 float group-hover:scale-110 transition duration-500">
+                👨‍🌾
+            </div>
+
+            <h2 class="text-xl font-bold text-green-800 mb-2">Farmer</h2>
+            <p class="text-gray-600 text-sm mb-5">
+                Grow crops, get advice, rent equipment
+            </p>
+
+            <button class="relative overflow-hidden bg-green-600 text-white px-5 py-2 rounded-full
+                           transition-all duration-300
+                           group-hover:bg-green-700
+                           group-hover:shadow-lg">
+                <span class="relative z-10">Continue</span>
+                <span class="absolute inset-0 bg-green-800 opacity-0 group-hover:opacity-20 transition"></span>
+            </button>
+        </div>
+
+        <!-- Buyer -->
+        <div class="fade-up group bg-white rounded-3xl shadow-lg p-7 text-center
+                    transition-all duration-500 hover:scale-105 hover:-rotate-1
+                    hover:shadow-2xl hover:ring-4 hover:ring-green-300 delay-100">
+
+            <div class="text-5xl mb-4 float">🧑‍💼</div>
+            <h2 class="text-xl font-bold text-green-800 mb-2">Buyer</h2>
+            <p class="text-gray-600 text-sm mb-5">
+                Pre-book crops or buy after harvest
+            </p>
+
+            <button class="bg-green-600 text-white px-5 py-2 rounded-full
+                           transition-all duration-300
+                           hover:bg-green-700 hover:scale-110">
+                Continue
+            </button>
+        </div>
+
+        <!-- Equipment Owner -->
+        <div class="fade-up group bg-white rounded-3xl shadow-lg p-7 text-center
+                    transition-all duration-500 hover:scale-105 hover:-rotate-1
+                    hover:shadow-2xl hover:ring-4 hover:ring-green-300 delay-200">
+
+            <div class="text-5xl mb-4 float">🚜</div>
+            <h2 class="text-xl font-bold text-green-800 mb-2">Equipment Owner</h2>
+            <p class="text-gray-600 text-sm mb-5">
+                Rent out agricultural machinery
+            </p>
+
+            <button class="bg-green-600 text-white px-5 py-2 rounded-full
+                           transition-all duration-300 hover:bg-green-700 hover:scale-110">
+                Continue
+            </button>
+        </div>
+
+        <!-- Renter -->
+        <div class="fade-up group bg-white rounded-3xl shadow-lg p-7 text-center
+                    transition-all duration-500 hover:scale-105 hover:-rotate-1
+                    hover:shadow-2xl hover:ring-4 hover:ring-green-300 delay-300">
+
+            <div class="text-5xl mb-4 float">🔧</div>
+            <h2 class="text-xl font-bold text-green-800 mb-2">Renter</h2>
+            <p class="text-gray-600 text-sm mb-5">
+                Rent nearby equipment easily
+            </p>
+
+            <button class="bg-green-600 text-white px-5 py-2 rounded-full
+                           transition-all duration-300 hover:bg-green-700 hover:scale-110">
+                Continue
+            </button>
+        </div>
+
+        <!-- Admin -->
+        <div class="fade-up group bg-white rounded-3xl shadow-lg p-7 text-center
+                    transition-all duration-500 hover:scale-105 hover:-rotate-1
+                    hover:shadow-2xl hover:ring-4 hover:ring-green-400 delay-500">
+
+            <div class="text-5xl mb-4 float">👑</div>
+            <h2 class="text-xl font-bold text-green-800 mb-2">Admin</h2>
+            <p class="text-gray-600 text-sm mb-5">
+                Monitor & manage the system
+            </p>
+
+            <button class="bg-green-700 text-white px-5 py-2 rounded-full
+                           transition-all duration-300 hover:bg-green-900 hover:scale-110">
+                Continue
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <p class="text-center text-gray-700 text-sm mt-12 fade-up">
+        © 2025 AgriConnect | Smart Farming Platform
+    </p>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Complaint Box | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<header class="bg-gradient-to-r from-green-700 to-green-600 px-6 py-4
+               flex justify-between items-center shadow sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">📮 Smart Agri – Complaint Box</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Buyer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700 flex items-center justify-center font-bold">
+            <span th:text="${#strings.substring(username,0,1)}">B</span>
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">🛒 Buyer Menu</div>
+
+        <a th:href="@{/buyer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/buyer/marketplace}" class="menu">🥦 Marketplace</a>
+        <a th:href="@{/buyer/orders}" class="menu">📦 My Orders</a>
+        <a th:href="@{/buyer/payment}" class="menu">💳 Payment</a>
+
+        <a th:href="@{/buyer/complain}" class="menu active">📮 Complaint Box</a>
+
+        <a th:href="@{/buyer/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-6 md:p-8 space-y-8 animate-fade">
+
+        <!-- HEADER -->
+        <section class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">📮 Complaint Box</h2>
+                <p class="text-sm text-gray-500">Send complaints to admin & track status</p>
+            </div>
+
+            <div class="relative w-full md:w-80">
+                <input id="searchComplaint" onkeyup="searchComplaint()"
+                       placeholder="Search complaint..."
+                       class="w-full border-2 border-green-300 rounded-lg px-4 py-2">
+            </div>
+        </section>
+
+        <!-- NEW COMPLAINT -->
+        <section class="bg-white p-6 rounded-xl shadow space-y-4">
+            <h3 class="font-semibold text-green-700 text-lg">➕ Submit New Complaint</h3>
+
+            <form th:action="@{/buyer/complain}" method="post" class="grid gap-4">
+
+                <input type="text" name="title" required placeholder="Complaint Title"
+                       class="border rounded-lg px-4 py-2">
+
+                <select name="type" required class="border rounded-lg px-4 py-2">
+                    <option value="">Select Complaint Type</option>
+                    <option value="CROP_QUALITY">Crop Quality</option>
+                    <option value="PAYMENT">Payment Issue</option>
+                    <option value="DELIVERY">Delivery Problem</option>
+                    <option value="FRAUD">Fraud</option>
+                    <option value="OTHER">Other</option>
+                </select>
+
+                <input type="text" name="againstUser"
+                       placeholder="Against (Farmer / Renter / System)"
+                       class="border rounded-lg px-4 py-2">
+
+                <input type="text" name="reference"
+                       placeholder="Order ID / Rent ID / Transaction ID (optional)"
+                       class="border rounded-lg px-4 py-2">
+
+                <textarea name="description" rows="4" required
+                          placeholder="Describe your issue..."
+                          class="border rounded-lg px-4 py-2"></textarea>
+
+                <button type="submit"
+                        class="bg-green-600 text-white px-5 py-2 rounded-lg w-fit">
+                    Submit Complaint
+                </button>
+
+            </form>
+        </section>
+
+        <!-- COMPLAINT LIST -->
+        <section id="complaintGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <div th:each="c : ${complaints}"
+                 class="complaint-card"
+                 th:attr="data-search=${c.title + ' ' + c.type + ' ' + c.reference}">
+
+                <div class="flex justify-between mb-2">
+                    <h3 class="font-semibold text-green-700" th:text="${c.title}">Title</h3>
+
+                    <span class="badge"
+                          th:classappend="${c.status=='RESOLVED'} ? ' resolved' : ' pending'"
+                          th:text="${c.status}">
+                        Pending
+                    </span>
+                </div>
+
+                <p class="text-xs text-gray-500 mb-1">
+                    Type: <span th:text="${c.type}"></span>
+                </p>
+
+                <p class="text-xs text-gray-500 mb-1">
+                    Against: <span th:text="${c.againstUser}"></span>
+                </p>
+
+                <p class="text-xs text-gray-500 mb-1">
+                    Ref: <span th:text="${c.reference}"></span>
+                </p>
+
+                <p class="text-sm text-gray-600 mb-2" th:text="${c.description}"></p>
+
+                <p class="text-xs text-gray-500 mb-3">
+                    Submitted:
+                    <span th:text="${#temporals.format(c.createdAt,'dd MMM yyyy')}"></span>
+                </p>
+
+                <!-- ADMIN REPLY -->
+                <div th:if="${c.adminReply != null}"
+                     class="bg-blue-50 border border-blue-200 p-2 rounded text-sm mt-2">
+                    <b>Admin Reply:</b>
+                    <span th:text="${c.adminReply}"></span>
+                </div>
+
+                <form th:action="@{/buyer/complain/delete/{id}(id=${c.id})}" method="post" class="mt-2">
+                    <button class="action-btn remove">Delete</button>
+                </form>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(complaints)}"
+                 class="text-gray-500 text-sm col-span-full text-center">
+                No complaints submitted yet.
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.08);display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .complaint-card{
+        background:white;
+        padding:1.25rem;
+        border-radius:.75rem;
+        box-shadow:0 6px 16px rgba(0,0,0,.08);
+    }
+    .badge{font-size:.7rem;padding:.25rem .6rem;border-radius:999px;font-weight:600}
+    .pending{background:#fef3c7;color:#92400e}
+    .resolved{background:#dcfce7;color:#166534}
+
+    .action-btn{
+        padding:.4rem .8rem;
+        border-radius:.45rem;
+        font-size:.75rem;
+        background:#fee2e2;
+        color:#dc2626;
+    }
+</style>
+
+<script>
+    function searchComplaint(){
+        const key = searchComplaint.value.toLowerCase();
+        document.querySelectorAll(".complaint-card").forEach(card=>{
+            card.style.display = card.dataset.search.toLowerCase().includes(key) ? "" : "none";
+        });
+    }
+</script>
+
+</body>
+</html>

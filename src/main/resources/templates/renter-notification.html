@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow px-6 py-4
+               flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white tracking-wide">
+        🚜 Smart Agri | Renter Panel
+    </h1>
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-green-100">Renter</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow">
+            R
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen
+                  px-5 py-6 space-y-3 text-sm font-medium">
+
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">
+            🚜 Renter Menu
+        </div>
+
+        <div class="menu">📊 Dashboard</div>
+        <div class="menu">🚜 My Equipment</div>
+        <div class="menu">📥 Booking Requests</div>
+        <div class="menu">⏳ Active Rentals</div>
+        <div class="menu">💰 Earnings</div>
+        <div class="menu active">🔔 Notifications</div>
+        <div class="menu">👤 Profile</div>
+
+        <div class="menu logout" onclick="openLogoutModal()">🚪 Logout</div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8 animate-fade">
+
+        <!-- HEADER -->
+        <section class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">
+                    🔔 Notifications
+                </h2>
+                <p class="text-sm text-gray-500">
+                    Stay updated about rentals, payments & system alerts
+                </p>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="markAllRead()"
+                        class="bg-green-600 text-white px-4 py-2 rounded-lg
+                               hover:bg-green-700 transition text-sm">
+                    Mark All Read
+                </button>
+                <button onclick="clearAll()"
+                        class="bg-red-500 text-white px-4 py-2 rounded-lg
+                               hover:bg-red-600 transition text-sm">
+                    Clear All
+                </button>
+            </div>
+        </section>
+
+        <!-- FILTER -->
+        <section class="flex gap-3 flex-wrap">
+            <button onclick="filterNotify('all')" class="filter-btn active">All</button>
+            <button onclick="filterNotify('rent')" class="filter-btn">Rent</button>
+            <button onclick="filterNotify('payment')" class="filter-btn">Payment</button>
+            <button onclick="filterNotify('system')" class="filter-btn">System</button>
+        </section>
+
+        <!-- NOTIFICATION LIST -->
+        <section id="notifyList" class="space-y-4">
+
+            <!-- ITEM -->
+            <div class="notify unread" data-type="rent">
+                <div>
+                    <p class="title">🚜 New Booking Approved</p>
+                    <p class="desc">Your tractor was booked by Abdul Rahim.</p>
+                    <p class="time">⏰ Today, 9:30 PM</p>
+                </div>
+                <button onclick="markRead(this)" class="mark-btn">Mark Read</button>
+            </div>
+
+            <div class="notify unread" data-type="payment">
+                <div>
+                    <p class="title">💰 Payment Received</p>
+                    <p class="desc">৳ 7,500 received for tractor rental.</p>
+                    <p class="time">⏰ Today, 6:15 PM</p>
+                </div>
+                <button onclick="markRead(this)" class="mark-btn">Mark Read</button>
+            </div>
+
+            <div class="notify" data-type="system">
+                <div>
+                    <p class="title">⚠️ Equipment Maintenance Reminder</p>
+                    <p class="desc">Harvester service due in 3 days.</p>
+                    <p class="time">⏰ Yesterday, 11:00 AM</p>
+                </div>
+            </div>
+
+            <div class="notify unread" data-type="rent">
+                <div>
+                    <p class="title">⏳ Rental Return Due</p>
+                    <p class="desc">Sprayer return date is tomorrow.</p>
+                    <p class="time">⏰ Today, 8:00 AM</p>
+                </div>
+                <button onclick="markRead(this)" class="mark-btn">Mark Read</button>
+            </div>
+
+        </section>
+
+    </main>
+    <div id="logoutModal"
+         class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden
+            flex items-center justify-center z-50">
+
+        <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm
+                text-center animate-scale">
+
+            <div class="text-red-500 text-4xl mb-3">⚠️</div>
+
+            <h3 class="text-lg font-semibold mb-2">
+                Are you sure?
+            </h3>
+            <p class="text-sm text-gray-500 mb-6">
+                Do you really want to log out from Smart Agri?
+            </p>
+
+            <div class="flex justify-center gap-4">
+                <button onclick="closeLogoutModal()"
+                        class="px-5 py-2 rounded-lg bg-gray-200
+                           hover:bg-gray-300 transition">
+                    No
+                </button>
+
+                <!-- Backend এ পরে href="/logout" বসাবে -->
+                <button onclick="confirmLogout()"
+                        class="px-5 py-2 rounded-lg bg-red-500 text-white
+                           hover:bg-red-600 transition">
+                    Yes, Logout
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= STYLES ================= -->
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        cursor:pointer;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+        transition:.2s;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{
+        background:#bbf7d0;
+        font-weight:600;
+        border-left:4px solid #22c55e;
+    }
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .notify{
+        background:white;
+        padding:1rem 1.25rem;
+        border-radius:.75rem;
+        box-shadow:0 6px 16px rgba(0,0,0,.08);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        transition:.25s;
+    }
+    .notify:hover{
+        transform:translateY(-3px);
+        box-shadow:0 10px 22px rgba(0,0,0,.15);
+    }
+    .notify.unread{
+        border-left:5px solid #22c55e;
+        background:#f0fdf4;
+    }
+
+    .title{font-weight:600;color:#166534}
+    .desc{font-size:.85rem;color:#4b5563}
+    .time{font-size:.75rem;color:#6b7280}
+
+    .mark-btn{
+        background:#16a34a;
+        color:white;
+        padding:.35rem .7rem;
+        border-radius:.4rem;
+        font-size:.7rem;
+    }
+    .mark-btn:hover{background:#15803d}
+
+    .filter-btn{
+        background:white;
+        border:1px solid #22c55e;
+        color:#166534;
+        padding:.35rem .9rem;
+        border-radius:999px;
+        font-size:.8rem;
+        transition:.2s;
+    }
+    .filter-btn:hover{background:#dcfce7}
+    .filter-btn.active{
+        background:#22c55e;
+        color:white;
+    }
+
+    .animate-fade{animation:fade .4s ease}
+    @keyframes fade{
+        from{opacity:0;transform:translateY(10px)}
+        to{opacity:1}
+    }
+    animate-scale{
+        animation: scaleIn .3s ease;
+    }
+    @keyframes scaleIn{
+        from{opacity:0; transform:scale(.9)}
+        to{opacity:1; transform:scale(1)}
+    }
+</style>
+
+<!-- ================= JS ================= -->
+<script>
+    function markRead(btn){
+        const box = btn.closest(".notify");
+        box.classList.remove("unread");
+        btn.remove();
+    }
+
+    function markAllRead(){
+        document.querySelectorAll(".notify.unread").forEach(n=>{
+            n.classList.remove("unread");
+            const b = n.querySelector(".mark-btn");
+            if(b) b.remove();
+        });
+    }
+
+    function clearAll(){
+        document.getElementById("notifyList").innerHTML = "";
+    }
+
+    function filterNotify(type){
+        document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+        event.target.classList.add("active");
+
+        document.querySelectorAll(".notify").forEach(n=>{
+            if(type==="all" || n.dataset.type===type){
+                n.style.display="";
+            }else{
+                n.style.display="none";
+            }
+        });
+    }
+    function openLogoutModal(){
+        document.getElementById("logoutModal").classList.remove("hidden");
+    }
+
+    function closeLogoutModal(){
+        document.getElementById("logoutModal").classList.add("hidden");
+    }
+
+    function confirmLogout(){
+        // Frontend demo
+        alert("Logged out successfully!");
+
+
+
+        closeLogoutModal();
+    }
+</script>
+
+</body>
+</html>

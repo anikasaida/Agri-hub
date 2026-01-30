@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Requests | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- TOP BAR -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow
+               px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">
+        🚜 Smart Agri | Renter Panel
+    </h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-green-100">Renter</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow"
+             th:text="${initial}">
+            R
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🚜 Renter Menu</div>
+
+        <a th:href="@{/renter/dashboard}" class="menu">📊 Dashboard</a>
+        <a th:href="@{/renter/equipment}" class="menu">🚜 My Equipment</a>
+        <a th:href="@{/renter/bookings}" class="menu active">📥 Booking Requests</a>
+        <a th:href="@{/renter/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/renter/earnings}" class="menu ">💰 Earnings</a>
+        <a th:href="@{/renter/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-6 space-y-6">
+
+        <section class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">📥 Booking Requests</h2>
+                <p class="text-sm text-gray-500">Approve, reject & track rentals</p>
+            </div>
+
+            <input id="searchInput" onkeyup="searchTable()"
+                   placeholder="Search farmer or equipment..."
+                   class="border-2 border-green-300 rounded-lg px-4 py-2 w-72">
+        </section>
+
+        <section class="bg-white p-5 rounded-xl shadow">
+
+            <table class="w-full text-sm border-collapse">
+                <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-3 text-left">Farmer</th>
+                    <th class="p-3 text-left">Equipment</th>
+                    <th class="p-3 text-left">Days</th>
+                    <th class="p-3 text-left">Return Date</th>
+                    <th class="p-3 text-left">Amount</th>
+                    <th class="p-3 text-left">Status</th>
+                    <th class="p-3 text-left">Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="requestTable" class="divide-y">
+
+                <tr th:each="b : ${bookings}" class="hover:bg-green-50">
+
+                    <!-- Farmer name (FIXED) -->
+                    <td class="p-3" th:text="${b.farmer.username}">Farmer</td>
+
+                    <td class="p-3" th:text="${b.equipment.name}">Equipment</td>
+                    <td class="p-3" th:text="${b.days}">3</td>
+                    <td class="p-3" th:text="${b.endDate}">2026-01-01</td>
+                    <td class="p-3">৳ <span th:text="${b.totalAmount}">0</span></td>
+
+                    <!-- Status -->
+                    <td class="p-3">
+                        <span class="status"
+                              th:classappend="
+                                ${b.status.name()=='PENDING' and b.endDate.isBefore(T(java.time.LocalDate).now())} ? ' rejected' :
+                                (${b.status.name()=='PENDING'} ? ' pending' :
+                                (${b.status.name()=='APPROVED'} ? ' approved' :
+                                (${b.status.name()=='COMPLETED'} ? ' approved' : '')))
+                              "
+                              th:text="${b.status}">
+                        </span>
+                    </td>
+
+                    <!-- Actions -->
+                    <td class="p-3 space-x-1">
+
+                        <form th:if="${b.status.name()=='PENDING'}"
+                              th:action="@{/renter/bookings/approve}" method="post" class="inline">
+                            <input type="hidden" name="id" th:value="${b.id}">
+                            <button class="btn green">Approve</button>
+                        </form>
+
+                        <form th:if="${b.status.name()=='PENDING'}"
+                              th:action="@{/renter/bookings/reject}" method="post" class="inline">
+                            <input type="hidden" name="id" th:value="${b.id}">
+                            <button class="btn red">Reject</button>
+                        </form>
+
+                        <form th:if="${b.status.name()=='APPROVED'}"
+                              th:action="@{/renter/bookings/complete}" method="post" class="inline">
+                            <input type="hidden" name="id" th:value="${b.id}">
+                            <button class="btn green">Returned</button>
+                        </form>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+</div>
+
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        display:block;
+        text-decoration:none;
+        color:#1f2937;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .status{font-size:.7rem;padding:.25rem .6rem;border-radius:999px;font-weight:600}
+    .status.pending{background:#fef9c3;color:#92400e}
+    .status.approved{background:#dcfce7;color:#166534}
+    .status.rejected{background:#fee2e2;color:#991b1b}
+
+    .btn{font-size:.7rem;padding:.3rem .6rem;border-radius:.4rem;color:white}
+    .btn.green{background:#16a34a}
+    .btn.red{background:#dc2626}
+</style>
+
+<script>
+    function searchTable(){
+        const key = document.getElementById("searchInput").value.toLowerCase();
+        document.querySelectorAll("#requestTable tr").forEach(row=>{
+            row.style.display = row.innerText.toLowerCase().includes(key) ? "" : "none";
+        });
+    }
+</script>
+
+</body>
+</html>

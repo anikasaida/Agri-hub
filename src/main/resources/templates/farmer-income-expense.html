@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Income & Expense | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a th:href="@{/farmer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/farmer/crops}" class="menu">🌱 My Crops</a>
+        <a th:href="@{/farmer/land}" class="menu">🗺️ My Land</a>
+        <a th:href="@{/farmer/marketplace}" class="menu">🛒 Marketplace</a>
+        <a th:href="@{/farmer/rent}" class="menu">🚜 Rent Equipment</a>
+        <a th:href="@{/farmer/income}" class="menu active">💰 Income & Expense</a>
+        <a th:href="@{/farmer/notifications}" class="menu">🔔 Notifications</a>
+        <a th:href="@{/farmer/profile}" class="menu">👤 Profile</a>
+
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8">
+
+        <!-- HEADER -->
+        <section>
+            <h2 class="text-2xl font-semibold text-green-700">💰 Income & Expense</h2>
+            <p class="text-sm text-gray-500">Track earnings, costs & profit</p>
+        </section>
+
+        <!-- SUMMARY CARDS -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <div class="summary-card bg-green-100">
+                <p>Total Income</p>
+                <h3>৳ <span th:text="${totalIncome}">0</span></h3>
+            </div>
+            <div class="summary-card bg-red-100">
+                <p>Total Expense</p>
+                <h3>৳ <span th:text="${totalExpense}">0</span></h3>
+            </div>
+            <div class="summary-card bg-blue-100">
+                <p>Net Profit</p>
+                <h3>৳ <span th:text="${netProfit}">0</span></h3>
+            </div>
+        </section>
+
+        <!-- TABLE -->
+        <section class="bg-white p-6 rounded-xl shadow">
+
+            <h3 class="font-semibold text-green-700 mb-4">📋 Records</h3>
+
+            <div th:if="${records.size() == 0}" class="text-center text-gray-500">
+                No income or expense records yet.
+            </div>
+
+            <div th:if="${records.size() > 0}" class="overflow-x-auto">
+
+                <table class="w-full text-sm">
+                    <thead class="bg-green-600 text-white">
+                    <tr>
+                        <th class="p-2 text-left">Type</th>
+                        <th class="p-2 text-left">Title</th>
+                        <th class="p-2 text-left">Amount</th>
+                        <th class="p-2 text-left">Date</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="r : ${records}" class="border-t hover:bg-green-50">
+                        <td class="p-2" th:text="${r.type}"></td>
+                        <td class="p-2" th:text="${r.title}"></td>
+                        <td class="p-2">৳ <span th:text="${r.amount}"></span></td>
+                        <td class="p-2"
+                            th:text="${#temporals.format(r.createdAt,'dd MMM yyyy')}"></td>
+                    </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<!-- ================= STYLES ================= -->
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        cursor:pointer;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+        display:block;
+        text-decoration:none;
+        color:#065f46;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .summary-card{
+        padding:1.25rem;
+        border-radius:.75rem;
+        box-shadow:0 6px 16px rgba(0,0,0,.08);
+    }
+    .summary-card h3{
+        font-size:1.5rem;
+        font-weight:700;
+    }
+</style>
+
+</body>
+</html>

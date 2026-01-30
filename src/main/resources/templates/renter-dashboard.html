@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Renter Dashboard | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-50 text-gray-800">
+
+<!-- ================= TOP BAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow
+               px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">
+        🚜 Smart Agri | Renter Panel
+    </h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-sm text-green-100">Renter</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow"
+             th:text="${initial}">
+            R
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🚜 Renter Menu</div>
+
+        <a th:href="@{/renter/dashboard}" class="menu active">📊 Dashboard</a>
+        <a th:href="@{/renter/equipment}" class="menu">🚜 My Equipment</a>
+        <a th:href="@{/renter/bookings}" class="menu">📥 Booking Requests</a>
+        <a th:href="@{/renter/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/renter/earnings}" class="menu ">💰 Earnings</a>
+        <a th:href="@{/renter/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8">
+
+        <!-- WELCOME -->
+        <section class="bg-gradient-to-r from-green-600 to-green-500
+                        text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold">
+                Welcome, <span th:text="${username}">Renter</span> 👋
+            </h2>
+            <p class="text-green-100 text-sm">
+                Manage your equipment rentals & earnings efficiently
+            </p>
+        </section>
+
+        <!-- STATS -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="stat-card">
+                <p>Total Equipment</p>
+                <h3 th:text="${totalEquipment}">0</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Pending Requests</p>
+                <h3 th:text="${pendingBookings.size()}">0</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>This Month</p>
+                <h3>৳ <span th:text="${monthEarning}">0</span></h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Trust Score</p>
+                <h3>4.7 ★</h3>
+            </div>
+        </section>
+
+        <!-- ================= PENDING BOOKINGS ================= -->
+        <section class="card">
+            <h3 class="font-semibold mb-4 text-green-700">
+                📥 Pending Booking Requests
+            </h3>
+
+            <div th:if="${pendingBookings.isEmpty()}"
+                 class="text-sm text-gray-500">
+                No pending booking requests
+            </div>
+
+            <table th:if="${!pendingBookings.isEmpty()}"
+                   class="w-full text-sm border">
+                <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-2 text-left">Equipment</th>
+                    <th class="p-2 text-left">Farmer</th>
+                    <th class="p-2 text-left">Days</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="b : ${pendingBookings}"
+                    class="border-t hover:bg-green-50">
+                    <td class="p-2" th:text="${b.equipment.name}">Equipment</td>
+                    <td class="p-2" th:text="${b.farmer.username}">Farmer</td>
+                    <td class="p-2" th:text="${b.days}">3</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- ================= ACTIVE RENTALS ================= -->
+        <section class="card">
+            <h3 class="font-semibold mb-4 text-green-700">
+                ⏳ Active Rentals (Return Pending)
+            </h3>
+
+            <div th:if="${activeRentals.isEmpty()}"
+                 class="text-sm text-gray-500">
+                No active rentals
+            </div>
+
+            <table th:if="${!activeRentals.isEmpty()}"
+                   class="w-full text-sm border">
+                <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-2 text-left">Equipment</th>
+                    <th class="p-2 text-left">Farmer</th>
+                    <th class="p-2 text-left">Return Date</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="b : ${activeRentals}"
+                    class="border-t hover:bg-green-50">
+                    <td class="p-2" th:text="${b.equipment.name}">Equipment</td>
+                    <td class="p-2" th:text="${b.farmer.username}">Farmer</td>
+                    <td class="p-2"
+                        th:text="${#temporals.format(b.endDate,'dd MMM yyyy')}">
+                        Date
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= STYLES ================= -->
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        display:block;
+        color:#065f46;
+        text-decoration:none;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{
+        background:#bbf7d0;
+        font-weight:600;
+        border-left:4px solid #22c55e;
+    }
+    .menu.logout{
+        background:#fee2e2;
+        color:#dc2626;
+        font-weight:600;
+    }
+
+    .stat-card{
+        background:white;
+        padding:1.2rem;
+        border-radius:.75rem;
+        text-align:center;
+        box-shadow:0 6px 16px rgba(0,0,0,.08);
+    }
+    .stat-card h3{
+        font-size:1.4rem;
+        font-weight:600;
+        color:#16a34a;
+    }
+
+    .card{
+        background:white;
+        padding:1.5rem;
+        border-radius:.75rem;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+    }
+</style>
+
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= NAVBAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 px-6 py-4
+flex justify-between items-center shadow sticky top-0 z-40">
+
+    <h1 class="text-xl font-semibold text-white">🛒 AgriHub Marketplace</h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Buyer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700 flex items-center justify-center font-bold shadow">B</div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">🛒 Buyer Menu</div>
+        <a th:href="@{/buyer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/buyer/marketplace}" class="menu ">🥦 Marketplace</a>
+        <a th:href="@{/buyer/orders}" class="menu">📦 My Orders</a>
+        <a th:href="@{/buyer/payment}" class="menu active">💳 Payment</a>
+        <a th:href="@{/buyer/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/buyer/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <main class="flex-1 p-6 space-y-6">
+
+        <h2 class="text-2xl font-semibold text-green-700">💳 Accepted Orders Payment</h2>
+
+        <!-- No orders -->
+        <div th:if="${orders.size()==0}" class="bg-white p-6 rounded shadow text-center text-gray-500">
+            No accepted orders available for payment.
+        </div>
+
+        <!-- Orders table -->
+        <div th:if="${orders.size()>0}" class="bg-white p-6 rounded shadow">
+
+            <h3 class="font-semibold text-green-700 mb-3">Select Orders to Pay</h3>
+
+            <table class="w-full text-sm border">
+                <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-2">Select</th>
+                    <th class="p-2">Crop</th>
+                    <th class="p-2">Farmer</th>
+                    <th class="p-2">Qty</th>
+                    <th class="p-2">Price</th>
+                    <th class="p-2">Total</th>
+                </tr>
+                </thead>
+                <tbody>
+
+                <tr th:each="o : ${orders}" class="border-t">
+                    <td class="p-2 text-center">
+                        <input type="checkbox"
+                               class="orderCheck"
+                               th:value="${o.id}"
+                               th:data-farmer="${o.listing.farmer.id}"
+                               th:data-total="${o.totalPrice}"
+                               onclick="selectOrder(this)">
+                    </td>
+                    <td class="p-2" th:text="${o.listing.cropName}"></td>
+                    <td class="p-2" th:text="${o.listing.farmer.username}"></td>
+                    <td class="p-2" th:text="${o.quantity}"></td>
+                    <td class="p-2" th:text="${o.listing.pricePerKg}"></td>
+                    <td class="p-2 font-semibold" th:text="${o.totalPrice}"></td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Payment Form -->
+        <!-- PAYMENT FORM CARD -->
+        <div id="paymentBox" class="hidden max-w-3xl mx-auto mt-10">
+
+            <div class="bg-white rounded-2xl shadow-2xl border-2 border-green-500 overflow-hidden relative">
+
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-green-700 to-green-500 px-6 py-4 flex justify-between items-center">
+                    <div>
+                        <h3 class="text-white text-lg font-semibold">💳 Secure Payment</h3>
+                        <p class="text-green-100 text-sm">Complete your order payment</p>
+                    </div>
+
+                    <!-- Close button -->
+                    <button onclick="closePaymentBox()"
+                            type="button"
+                            class="text-white text-xl font-bold hover:text-red-300 transition">
+                        ✖
+                    </button>
+                </div>
+
+                <form action="/buyer/payments/pay" method="post" onsubmit="return validatePayment()" class="p-6 space-y-6">
+
+                    <input type="hidden" name="orderIds" id="orderIds">
+                    <input type="hidden" id="totalAmountInput" name="totalAmount">
+
+                    <!-- Total Card -->
+                    <div class="bg-gradient-to-r from-green-50 to-green-100 border border-green-300 rounded-xl p-4 flex justify-between items-center shadow-sm">
+                        <span class="text-gray-700 font-medium">Total Payable</span>
+                        <span class="text-2xl font-bold text-green-700">৳ <span id="totalAmountView">0.00</span></span>
+                    </div>
+
+                    <!-- Inputs -->
+                    <div class="grid md:grid-cols-2 gap-4">
+
+                        <div>
+                            <label class="text-sm text-gray-600">Delivery Address</label>
+                            <input name="address" required class="input2" placeholder="Enter delivery address">
+                        </div>
+
+                        <div>
+                            <label class="text-sm text-gray-600">Phone Number</label>
+                            <input name="phone" required class="input2" placeholder="01XXXXXXXXX">
+                        </div>
+
+                        <div>
+                            <label class="text-sm text-gray-600">Payment Method</label>
+                            <select name="paymentMethod" required class="input2">
+                                <option value="">Select method</option>
+                                <option>bKash</option>
+                                <option>Nagad</option>
+                                <option>Cash on Delivery</option>
+                                <option>Bank Transfer</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="text-sm text-gray-600">Paid Amount</label>
+                            <input type="number" id="paidAmount" name="paidAmount" required class="input2" placeholder="Enter full amount">
+                        </div>
+
+                    </div>
+
+                    <div>
+                        <label class="text-sm text-gray-600">Note (optional)</label>
+                        <textarea name="note" rows="3" class="input2 resize-none"></textarea>
+                    </div>
+
+                    <p id="errorMsg" class="hidden text-red-600 text-sm font-medium">
+                        ❌ You must pay the full amount!
+                    </p>
+
+                    <!-- Button -->
+                    <button class="w-full py-3 rounded-xl bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold text-lg hover:scale-[1.01] transition shadow-lg">
+                        ✅ Confirm Payment
+                    </button>
+
+                </form>
+
+            </div>
+        </div>
+
+
+    </main>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.08);display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+    .input2{
+        width:100%;
+        padding:10px 12px;
+        border:2px solid #d1d5db;
+        border-radius:10px;
+        outline:none;
+        transition:.2s;
+    }
+
+    .input2:focus{
+        border-color:#16a34a;
+        box-shadow:0 0 0 3px rgba(22,163,74,.25);
+    }
+
+</style>
+
+<script>
+    let selectedFarmer = null;
+    let total = 0;
+    let selectedOrders = [];
+
+    function selectOrder(cb){
+
+        const farmerId = cb.dataset.farmer;
+        const price = parseFloat(cb.dataset.total);
+        const orderId = cb.value;
+
+        if(cb.checked){
+
+            if(selectedFarmer && selectedFarmer !== farmerId){
+                alert("You can pay only one farmer at a time!");
+                cb.checked = false;
+                return;
+            }
+
+            selectedFarmer = farmerId;
+            total += price;
+            selectedOrders.push(orderId);
+
+        }else{
+
+            total -= price;
+            selectedOrders = selectedOrders.filter(id => id !== orderId);
+
+            if(selectedOrders.length === 0){
+                selectedFarmer = null;
+            }
+        }
+
+        updatePaymentBox();
+    }
+    function closePaymentBox(){
+        document.getElementById("paymentBox").classList.add("hidden");
+
+        document.querySelectorAll(".orderCheckbox").forEach(cb => cb.checked = false);
+
+        document.getElementById("totalAmountView").innerText = "0.00";
+    }
+
+
+    function updatePaymentBox(){
+
+        if(selectedOrders.length === 0){
+            document.getElementById("paymentBox").classList.add("hidden");
+            return;
+        }
+
+        document.getElementById("paymentBox").classList.remove("hidden");
+
+        document.getElementById("totalAmountView").value = total.toFixed(2);
+        document.getElementById("totalAmountInput").value = total.toFixed(2);
+        document.getElementById("orderIds").value = selectedOrders.join(",");
+    }
+
+    function validatePayment(){
+
+        const paid = parseFloat(document.getElementById("paidAmount").value);
+
+        if(paid < total){
+            document.getElementById("errorMsg").classList.remove("hidden");
+            return false;
+        }
+
+        return true;
+    }
+</script>
+
+</body>
+</html>

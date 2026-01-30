@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Crops | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a th:href="@{/farmer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/farmer/crops}" class="menu active">🌱 My Crops</a>
+        <a th:href="@{/farmer/land}" class="menu ">🗺️ My Land</a>
+        <a th:href="@{/farmer/marketplace}" class="menu">🛒 Marketplace</a>
+        <a th:href="@{/farmer/rent}" class="menu">🚜 Rent Equipment</a>
+        <a th:href="@{/farmer/income}" class="menu">💰 Income & Expense</a>
+        <a th:href="@{/farmer/notifications}" class="menu">🔔 Notifications</a>
+        <a th:href="@{/farmer/profile}" class="menu">👤 Profile</a>
+
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <main class="flex-1 p-6 space-y-6">
+
+        <div class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">🌱 My Crops</h2>
+                <p class="text-sm text-gray-500">Manage planted crops</p>
+            </div>
+
+            <button onclick="openModal()" class="bg-green-600 text-white px-4 py-2 rounded-lg">
+                + Add New Crop
+            </button>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl shadow">
+
+            <div class="flex justify-between mb-3">
+                <form method="get" th:action="@{/farmer/crops}">
+                    <input name="search"
+                           id="searchInput"
+                           th:value="${search}"
+                           type="text"
+                           placeholder="Search by crop / land / soil..."
+                           class="border-2 border-green-300 rounded-lg px-4 py-2 text-sm w-72"
+                           onkeyup="this.form.submit()">
+                </form>
+
+
+            </div>
+
+            <table class="w-full text-sm">
+                <thead class="bg-green-600 text-white">
+                <tr>
+                    <th class="p-2">Crop</th>
+                    <th class="p-2">Land</th>
+                    <th class="p-2">Plant</th>
+                    <th class="p-2">Harvest</th>
+                    <th class="p-2">Status</th>
+                    <th class="p-2">Action</th>
+                </tr>
+                </thead>
+
+                <tbody id="cropTable">
+
+                <tr th:each="crop : ${crops}">
+                    <td class="p-2" th:text="${crop.cropName}"></td>
+
+                    <!-- NULL SAFE -->
+                    <td class="p-2"
+                        th:text="${crop.land != null ? crop.land.name : 'No land'}">
+                    </td>
+
+                    <td class="p-2" th:text="${crop.plantDate}"></td>
+                    <td class="p-2" th:text="${crop.harvestDate}"></td>
+
+                    <td class="p-2 font-semibold"
+                        th:classappend="${crop.status=='READY'}?'text-green-600':'text-yellow-600'"
+                        th:text="${crop.status}">
+                    </td>
+
+                    <td class="p-2">
+                        <a th:href="@{/farmer/crops/delete/{id}(id=${crop.id})}"
+                           class="text-red-600">🗑</a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(crops)}">
+                    <td colspan="6" class="text-center text-gray-400 p-4">No crops found</td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<!-- MODAL -->
+<div id="modal" class="fixed inset-0 bg-black/40 hidden flex items-center justify-center">
+    <div class="bg-white p-5 rounded-xl w-full max-w-md">
+
+        <h3 class="text-lg font-semibold mb-3">Add Crop</h3>
+
+        <form th:action="@{/farmer/crops/save}" method="post" class="space-y-3">
+
+            <input name="cropName" placeholder="Crop name" class="input" required>
+
+            <select name="landId" class="input" required>
+                <option value="">Select land</option>
+                <option th:each="l : ${lands}"
+                        th:value="${l.id}"
+                        th:text="${l.name}"
+                        th:disabled="${l.status=='BOOKED'}">
+                </option>
+            </select>
+
+            <input type="date" name="plantDate" class="input" required>
+
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="closeModal()" class="btn-gray">Cancel</button>
+                <button class="btn-green">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+
+    .menu{display:block;background:white;padding:.75rem 1rem;border-radius:.6rem}
+    .menu.active{background:#bbf7d0;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .land-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+    .badge.green{background:#dcfce7;color:#166534;font-size:.65rem;padding:.2rem .5rem;border-radius:999px}
+    .input{width:100%;border:1px solid #d1d5db;padding:.5rem;border-radius:.4rem}
+    .btn-green{background:#16a34a;color:white;padding:.5rem 1rem;border-radius:.4rem}
+    .btn-gray{background:#e5e7eb;padding:.5rem 1rem;border-radius:.4rem}
+
+</style>
+
+<script>
+    function openModal(){modal.classList.remove("hidden")}
+    function closeModal(){modal.classList.add("hidden")}
+
+    async function liveSearch(){
+        console.log("typing...");
+        const k = searchInput.value;
+        const res = await fetch(`/farmer/crops/search?keyword=${encodeURIComponent(k)}`);
+        const crops = await res.json();
+
+        const table = document.getElementById("cropTable");
+        table.innerHTML = "";
+
+        if(crops.length===0){
+            table.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-red-500">Not found</td></tr>`;
+            return;
+        }
+
+        crops.forEach(c=>{
+            table.innerHTML += `
+        <tr>
+            <td class="p-2">${c.cropName}</td>
+            <td class="p-2">${c.land ? c.land.name : 'No land'}</td>
+            <td class="p-2">${c.plantDate}</td>
+            <td class="p-2">${c.harvestDate}</td>
+            <td class="p-2">${c.status}</td>
+            <td class="p-2"><a href="/farmer/crops/delete/${c.id}">🗑</a></td>
+        </tr>`;
+        })
+    }
+</script>
+
+</body>
+</html>

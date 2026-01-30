@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow
+               px-6 py-4 flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white tracking-wide">
+        👑 Smart Agri Admin Panel
+    </h1>
+
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Admin</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                    flex items-center justify-center font-bold shadow">
+            A
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen
+                  px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">
+            👑 Admin Menu
+        </div>
+
+        <a href="/admin/dashboard" class="menu active">📊 Dashboard</a>
+        <a href="/admin/users" class="menu">👥 User Management</a>
+        <a href="/admin/complaints" class="menu">🚨 Complaints</a>
+        <a href="/admin/marketplace" class="menu">🛒 Marketplace Monitor</a>
+
+
+        <a href="/logout" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-10 animate-fade">
+
+        <!-- ===== WELCOME ===== -->
+        <section class="bg-gradient-to-r from-green-600 to-green-500
+                        text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold">
+                Welcome, Admin 👋
+            </h2>
+            <p class="text-green-100 text-sm">
+                Monitor users, complaints and platform activity
+            </p>
+        </section>
+
+        <!-- ===== STATS ===== -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div class="stat-card">
+                <p>Total Users</p>
+                <h3 th:text="${totalUsers}">0</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Farmers</p>
+                <h3 th:text="${totalFarmers}">0</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Buyers</p>
+                <h3 th:text="${totalBuyers}">0</h3>
+            </div>
+
+            <div class="stat-card">
+                <p>Renters</p>
+                <h3 th:text="${totalRenters}">0</h3>
+            </div>
+
+        </section>
+
+        <!-- ===== QUICK ACTIONS ===== -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+            <div class="action-card">
+                👥
+                <h4>Manage Users</h4>
+                <p>Approve / Block accounts</p>
+            </div>
+
+            <div class="action-card">
+                🚨
+                <h4>Review Complaints</h4>
+                <p>Validate & resolve disputes</p>
+            </div>
+
+            <div class="action-card">
+                🛒
+                <h4>Marketplace</h4>
+                <p>Monitor crop trading</p>
+            </div>
+
+            <div class="action-card">
+                🚜
+                <h4>Rent System</h4>
+                <p>Check rental activities</p>
+            </div>
+
+        </section>
+
+        <!-- ===== RECENT COMPLAINTS ===== -->
+        <section class="bg-white p-6 rounded-xl shadow space-y-4">
+
+            <h3 class="font-semibold text-green-700">
+                🚨 Recent Complaints
+            </h3>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-green-600 text-white">
+                    <tr>
+                        <th class="p-2 text-left">ID</th>
+                        <th class="p-2 text-left">Type</th>
+                        <th class="p-2 text-left">Raised By</th>
+                        <th class="p-2 text-left">Against</th>
+                        <th class="p-2 text-left">Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="c : ${complaints}" class="border-t hover:bg-green-50">
+                        <td class="p-2" th:text="${c.id}">1</td>
+                        <td class="p-2" th:text="${c.type}">Type</td>
+                        <td class="p-2" th:text="${c.raisedBy}">User</td>
+                        <td class="p-2" th:text="${c.againstUser}">User</td>
+                        <td class="p-2">
+                            <span class="badge pending">PENDING</span>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(complaints)}">
+                        <td colspan="5" class="p-3 text-center text-gray-500">
+                            NO pending complaints
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= STYLES ================= -->
+<style>
+    .menu{
+        background:white;
+        padding:.75rem 1rem;
+        border-radius:.6rem;
+        cursor:pointer;
+        box-shadow:0 1px 3px rgba(0,0,0,.08);
+        transition:.2s;
+        display:block;
+        text-decoration:none;
+        color:#065f46;
+    }
+    .menu:hover{background:#dcfce7}
+    .menu.active{
+        background:#bbf7d0;
+        font-weight:600;
+        border-left:4px solid #22c55e;
+    }
+    .menu.logout{
+        background:#fee2e2;
+        color:#dc2626;
+        font-weight:600;
+    }
+
+    .stat-card{
+        background:white;
+        padding:1.2rem;
+        border-radius:.75rem;
+        text-align:center;
+        box-shadow:0 4px 12px rgba(0,0,0,.08);
+    }
+    .stat-card h3{
+        font-size:1.4rem;
+        font-weight:700;
+        color:#15803d;
+    }
+
+    .action-card{
+        background:linear-gradient(135deg,#dcfce7,#bbf7d0);
+        padding:1.2rem;
+        border-radius:.75rem;
+        text-align:center;
+        cursor:pointer;
+        transition:.25s;
+    }
+    .action-card:hover{
+        transform:translateY(-4px);
+        background:linear-gradient(135deg,#86efac,#4ade80);
+    }
+
+    .badge{
+        font-size:.7rem;
+        padding:.25rem .6rem;
+        border-radius:999px;
+        font-weight:600;
+    }
+    .badge.pending{background:#fef3c7;color:#92400e}
+    .badge.resolved{background:#dcfce7;color:#166534}
+
+    .animate-fade{
+        animation:fade .5s ease;
+    }
+    @keyframes fade{
+        from{opacity:0;transform:translateY(10px)}
+        to{opacity:1;transform:translateY(0)}
+    }
+</style>
+
+</body>
+</html>

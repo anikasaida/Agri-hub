@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Rent Equipment | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- TOP BAR -->
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar"
+           class="fixed md:static z-40 w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium
+              transform -translate-x-full md:translate-x-0 transition-transform duration-300">
+
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a th:href="@{/farmer/dashboard}" class="menu ">🏠 Dashboard</a>
+        <a th:href="@{/farmer/crops}" class="menu">🌱 My Crops</a>
+        <a th:href="@{/farmer/land}" class="menu">🗺️ My Land</a>
+        <a th:href="@{/farmer/marketplace}" class="menu">🛒 Marketplace</a>
+        <a th:href="@{/farmer/rent}" class="menu active">🚜 Rent Equipment</a>
+        <a th:href="@{/farmer/income}" class="menu">💰 Income & Expense</a>
+        <a th:href="@{/farmer/notifications}" class="menu">🔔 Notifications</a>
+        <a th:href="@{/farmer/profile}" class="menu">👤 Profile</a>
+
+        <div class="menu logout" onclick="confirmLogout()">🚪 Logout</div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-8 space-y-6">
+
+        <h2 class="text-2xl font-semibold text-green-700">🚜 Available Equipment</h2>
+
+        <div id="equipGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+            <div th:each="e,stat : ${equipments}"
+                 th:if="${stat.index < 6}"
+                 class="equip-card">
+                <img th:src="@{'/uploads/' + ${e.image}}"
+                     class="w-full h-40 object-cover rounded mb-3"
+                     alt="Equipment image">
+                <h3 class="font-semibold text-green-700" th:text="${e.name}"></h3>
+                <p th:text="${e.description}"></p>
+                <p>৳ <span th:text="${e.pricePerDay}"></span>/day</p>
+
+                <button class="rent-btn"
+                        th:onclick="|openModal(${e.id})|">
+                    Rent
+                </button>
+            </div>
+        </div>
+
+        <button onclick="showAll()" class="underline text-blue-600">Show All</button>
+
+        <hr>
+
+        <h3 class="font-semibold text-green-700">📋 Rent History</h3>
+
+        <table class="w-full bg-white shadow text-sm">
+            <tr class="bg-green-600 text-white">
+                <th class="p-2">Equipment</th>
+                <th class="p-2">Days</th>
+                <th class="p-2">Return Date</th>
+                <th class="p-2">Amount</th>
+            </tr>
+
+            <tr th:each="b : ${history}" class="border-t">
+                <td class="p-2" th:text="${b.equipment.name}"></td>
+                <td class="p-2" th:text="${b.days}"></td>
+                <td class="p-2" th:text="${b.endDate}"></td>
+                <td class="p-2">৳ <span th:text="${b.totalAmount}"></span></td>
+            </tr>
+        </table>
+
+    </main>
+</div>
+
+<!-- RENT MODAL -->
+<div id="rentModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded w-96">
+
+        <h3 class="font-semibold mb-3">Confirm Rent</h3>
+
+        <form method="post" th:action="@{/farmer/rent/book}">
+            <input type="hidden" name="equipmentId" id="eqId">
+
+            <input name="name" placeholder="Your Name" class="input" required>
+            <input name="phone" placeholder="Phone" class="input" required>
+            <input name="location" placeholder="Location" class="input" required>
+
+            <select name="payment" class="input">
+                <option>Cash</option>
+                <option>bKash</option>
+                <option>Nagad</option>
+            </select>
+
+            <input name="days" type="number" min="1" placeholder="Days" class="input" required>
+
+            <button class="bg-green-600 text-white w-full py-2 rounded mt-2">Confirm</button>
+        </form>
+
+        <button onclick="closeModal()" class="text-sm underline mt-2">Cancel</button>
+    </div>
+</div>
+
+<!-- STYLE -->
+<style>
+    .menu{display:block;background:white;padding:.75rem 1rem;border-radius:.6rem}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .equip-card{background:white;padding:1rem;border-radius:.7rem;box-shadow:0 6px 12px rgba(0,0,0,.1)}
+    .rent-btn{margin-top:.7rem;width:100%;background:#16a34a;color:white;padding:.4rem;border-radius:.4rem}
+    .input{width:100%;border:1px solid #ddd;padding:.4rem;margin-bottom:.5rem;border-radius:.4rem}
+</style>
+
+<!-- JS -->
+<script>
+    function openModal(id){
+        document.getElementById("eqId").value=id;
+        document.getElementById("rentModal").classList.remove("hidden");
+    }
+    function closeModal(){
+        document.getElementById("rentModal").classList.add("hidden");
+    }
+    function showAll(){
+        document.querySelectorAll("#equipGrid > div").forEach(d=>d.style.display="block");
+    }
+</script>
+
+</body>
+</html>

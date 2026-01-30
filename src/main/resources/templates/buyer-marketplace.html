@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Marketplace | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= HEADER ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 shadow px-6 py-4
+               flex justify-between items-center sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">🛒 Smart Agri Marketplace</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Buyer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+                flex items-center justify-center font-bold">B</div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">🛒 Buyer Menu</div>
+        <a th:href="@{/buyer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/buyer/marketplace}" class="menu active">🥦 Marketplace</a>
+        <a th:href="@{/buyer/orders}" class="menu">📦 My Orders</a>
+        <a th:href="@{/buyer/payment}" class="menu">💳 Payment</a>
+        <a th:href="@{/buyer/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/buyer/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-10 animate-fade w-full">
+
+        <!-- ===== PRODUCTS ===== -->
+        <section>
+            <h2 class="text-2xl font-semibold text-green-700 mb-4">🥦 Available Crops</h2>
+
+            <!-- Search -->
+            <div class="relative w-72 mb-4">
+                <input id="searchProduct" onkeyup="searchProducts()"
+                       placeholder="Search crop or farmer..."
+                       class="w-full border-2 border-green-300 rounded-lg px-4 py-2">
+                <span class="absolute right-3 top-2.5 text-green-500">🔍</span>
+            </div>
+
+            <!-- Show buttons center -->
+            <div class="flex justify-center gap-4 mb-6">
+
+                <a th:if="${!showAll}"
+                   href="/buyer/marketplace?all=true"
+                   class="bg-green-600 text-white px-5 py-2 rounded-lg hover:bg-green-700 transition">
+                    Show All Products
+                </a>
+
+                <a th:if="${showAll}"
+                   href="/buyer/marketplace"
+                   class="bg-gray-600 text-white px-5 py-2 rounded-lg hover:bg-gray-700 transition">
+                    Show Only 3
+                </a>
+
+            </div>
+
+            <!-- Products grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+                <div class="product-card" th:each="l : ${listings}">
+
+                    <img th:src="${l.imagePath != null ? l.imagePath : '/img/default.jpg'}"
+                         class="h-40 w-full object-cover rounded-lg mb-2">
+
+                    <h3 class="title" th:text="${l.cropName}"></h3>
+
+                    <p class="desc">Farmer: <span th:text="${l.farmerName}"></span></p>
+
+                    <p class="price">৳ <span th:text="${l.pricePerKg}"></span> / kg</p>
+
+                    <p class="text-sm text-gray-500">
+                        Available: <span th:text="${l.quantity}"></span> kg
+                    </p>
+
+                    <button class="buy-btn"
+                            th:attr="data-crop=${l.cropName},
+                 data-farmer=${l.farmerName},
+                 data-price=${l.pricePerKg},
+                 data-id=${l.id},
+                 data-available=${l.quantity}"
+                            th:disabled="${l.quantity <= 0}"
+                            th:classappend="${l.quantity <= 0} ? ' opacity-50 cursor-not-allowed bg-gray-400' : ''"
+                            onclick="selectFromBtn(this)">
+                        Buy Now
+                    </button>
+
+
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ===== SELECTED + ORDER ===== -->
+        <section class="grid lg:grid-cols-3 gap-6">
+
+            <!-- SELECTED CARD -->
+            <div id="selectedCard" class="bg-white p-6 rounded-xl shadow hidden space-y-3">
+
+                <h3 class="font-semibold text-green-700">🛒 Selected Item</h3>
+
+                <p><b>Crop:</b> <span id="sCrop"></span></p>
+                <p><b>Farmer:</b> <span id="sFarmer"></span></p>
+                <p><b>Price:</b> ৳ <span id="sPrice"></span> / kg</p>
+
+                <div>
+                    <label class="text-sm">Quantity (kg)</label>
+                    <input id="sQty" type="number" min="1" value="1"
+                           onchange="updateSelectedTotal()"
+                           class="w-full border rounded px-2 py-1 mt-1">
+                </div>
+
+                <p class="font-semibold">Total: ৳ <span id="sTotal"></span></p>
+                <div>
+                    <label class="text-sm">Delivery Location</label>
+                    <input id="sLocation" type="text" placeholder="Enter your location"
+                           class="w-full border rounded px-2 py-1 mt-1" required>
+                </div>
+
+                <button onclick="submitOrder()"
+                        class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">
+                    Confirm Order
+                </button>
+
+            </div>
+
+            <!-- ORDER TABLE -->
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow space-y-4">
+
+                <div class="flex justify-between items-center">
+                    <h3 class="font-semibold text-green-700">🧾 Order History</h3>
+                </div>
+
+                <table class="w-full text-sm">
+                    <thead class="bg-green-600 text-white">
+                    <tr>
+                        <th class="p-2">Crop</th>
+                        <th class="p-2">Farmer</th>
+                        <th class="p-2">Qty</th>
+                        <th class="p-2">Total</th>
+                        <th class="p-2">Status</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="o : ${orders}" class="border-t">
+                        <td class="p-2" th:text="${o.listing.cropName}"></td>
+                        <td class="p-2" th:text="${o.listing.farmerName}"></td>
+                        <td class="p-2" th:text="${o.quantity}"></td>
+                        <td class="p-2" th:text="${o.totalPrice}"></td>
+                        <td class="p-2" th:text="${o.status}"></td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ===== Hidden Order Form ===== -->
+<form action="/buyer/marketplace/order" method="post" id="orderForm">
+    <input type="hidden" name="cropName" id="fCrop">
+    <input type="hidden" name="farmerName" id="fFarmer">
+    <input type="hidden" name="quantity" id="fQty">
+    <input type="hidden" name="price" id="fPrice">
+    <input type="hidden" name="listingId" id="fListingId">
+    <input type="hidden" name="buyerLocation" id="fLocation">
+</form>
+
+
+<!-- ================= STYLES ================= -->
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.08);display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+
+    .product-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .title{font-weight:600;color:#15803d}
+    .price{color:#16a34a;font-weight:600}
+    .buy-btn{width:100%;background:#16a34a;color:white;padding:.5rem;border-radius:.5rem}
+    .buy-btn:hover{background:#15803d}
+</style>
+
+<!-- ================= JS ================= -->
+<script>
+    let selected = {};
+
+    function selectFromBtn(btn){
+        const crop = btn.dataset.crop;
+        const farmer = btn.dataset.farmer;
+        const price = parseFloat(btn.dataset.price);
+        const id = parseInt(btn.dataset.id);
+        const available = parseInt(btn.dataset.available);
+
+        selected = { crop, farmer, price, id, available, qty: 1 };
+
+        document.getElementById("sCrop").innerText = crop;
+        document.getElementById("sFarmer").innerText = farmer;
+        document.getElementById("sPrice").innerText = price;
+        document.getElementById("sQty").value = 1;
+
+        updateSelectedTotal();
+
+        document.getElementById("selectedCard").classList.remove("hidden");
+    }
+
+    function updateSelectedTotal(){
+        let q = parseInt(document.getElementById("sQty").value);
+
+        if(q > selected.available){
+            alert("Only " + selected.available + " kg available!");
+            q = selected.available;
+            document.getElementById("sQty").value = q;
+        }
+
+        selected.qty = q;
+        document.getElementById("sTotal").innerText = q * selected.price;
+    }
+
+    function submitOrder(){
+
+        const location = document.getElementById("sLocation").value;
+
+        if(location.trim() === ""){
+            alert("Please enter delivery location");
+            return;
+        }
+
+        document.getElementById("fCrop").value = selected.crop;
+        document.getElementById("fFarmer").value = selected.farmer;
+        document.getElementById("fQty").value = selected.qty;
+        document.getElementById("fPrice").value = selected.price;
+        document.getElementById("fListingId").value = selected.id;
+        document.getElementById("fLocation").value = location;
+
+        document.getElementById("orderForm").submit();
+    }
+
+    function searchProducts() {
+        const input = document.getElementById("searchProduct").value.toLowerCase();
+        const cards = document.querySelectorAll(".product-card");
+
+        cards.forEach(card => {
+            const crop = card.querySelector(".title").innerText.toLowerCase();
+            const farmer = card.querySelector(".desc span").innerText.toLowerCase();
+
+            if (crop.includes(input) || farmer.includes(input)) {
+                card.style.display = "block";
+            } else {
+                card.style.display = "none";
+            }
+        });
+    }
+
+</script>
+
+
+</body>
+</html>

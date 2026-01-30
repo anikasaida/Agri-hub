@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Buyer Profile | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= HEADER ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 px-6 py-4 flex justify-between items-center shadow sticky top-0 z-40">
+    <h1 class="text-xl font-semibold text-white">🛒 Smart Agri Marketplace</h1>
+    <div class="flex items-center gap-3 text-white">
+        <span th:text="${profile.fullName}">Buyer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700 flex items-center justify-center font-bold shadow"
+             th:text="${#strings.substring(profile.fullName,0,1)}">B</div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">🛒 Buyer Menu</div>
+        <a th:href="@{/buyer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/buyer/marketplace}" class="menu ">🥦 Marketplace</a>
+        <a th:href="@{/buyer/orders}" class="menu">📦 My Orders</a>
+        <a th:href="@{/buyer/payment}" class="menu ">💳 Payment</a>
+        <a th:href="@{/buyer/complain}" class="menu ">📮 Complaint Box</a>
+        <a th:href="@{/buyer/profile}" class="menu active">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8 animate-fade">
+
+        <!-- PROFILE HEADER -->
+        <section class="bg-white rounded-xl shadow p-6 flex flex-col md:flex-row md:items-center gap-6">
+
+            <div>
+                <img th:if="${profile.imagePath != null}" th:src="@{${profile.imagePath}}"
+                     class="w-28 h-28 rounded-full object-cover border">
+
+                <div th:if="${profile.imagePath == null}"
+                     class="w-28 h-28 rounded-full bg-green-100 flex items-center justify-center text-green-700 text-4xl font-bold"
+                     th:text="${#strings.substring(profile.fullName,0,1)}">B</div>
+            </div>
+
+            <div class="flex-1">
+                <h2 class="text-2xl font-semibold text-green-700" th:text="${profile.fullName}">Buyer Name</h2>
+                <p class="text-sm text-gray-500" th:text="${user.username}">buyer@email.com</p>
+                <div class="flex gap-3 mt-3">
+                    <span class="badge">Active Buyer</span>
+                    <span class="badge">Verified</span>
+                </div>
+            </div>
+
+            <button onclick="openEdit()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Edit Profile</button>
+        </section>
+
+        <!-- PROFILE DETAILS -->
+        <section class="grid md:grid-cols-2 gap-6">
+
+            <div class="profile-card">
+                <h3 class="card-title">📄 Personal Information</h3>
+                <p><b>Full Name:</b> <span th:text="${profile.fullName}"></span></p>
+                <p><b>Gender:</b> <span th:text="${profile.gender}"></span></p>
+                <p><b>Age:</b> <span th:text="${profile.age}"></span></p>
+                <p><b>Phone:</b> <span th:text="${profile.phone}"></span></p>
+                <p><b>Address:</b> <span th:text="${profile.address}"></span></p>
+            </div>
+
+            <div class="profile-card">
+                <h3 class="card-title">📊 Account Summary</h3>
+                <p><b>Total Orders:</b> 12</p>
+                <p><b>Total Spent:</b> ৳ 45,000</p>
+                <p><b>Favourite Farmers:</b> 5</p>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- ================= EDIT MODAL ================= -->
+<div id="editModal" class="fixed inset-0 bg-black/40 backdrop-blur-sm hidden flex items-center justify-center z-50">
+    <div class="bg-white w-full max-w-lg rounded-xl shadow-xl p-6 animate-scale">
+
+        <form th:action="@{/buyer/profile/update}" method="post" enctype="multipart/form-data">
+
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-green-700">✏️ Edit Profile</h3>
+                <button type="button" onclick="closeEdit()">✕</button>
+            </div>
+
+            <div class="space-y-4 text-sm">
+
+                <input name="fullName" th:value="${profile.fullName}" placeholder="Full Name" class="w-full border rounded-lg px-3 py-2">
+
+                <select name="gender" class="w-full border rounded-lg px-3 py-2">
+                    <option value="">Select Gender</option>
+                    <option value="Male" th:selected="${profile.gender=='Male'}">Male</option>
+                    <option value="Female" th:selected="${profile.gender=='Female'}">Female</option>
+                    <option value="Other" th:selected="${profile.gender=='Other'}">Other</option>
+                </select>
+
+                <input type="number" name="age" th:value="${profile.age}" placeholder="Age" class="w-full border rounded-lg px-3 py-2">
+
+                <input name="phone" th:value="${profile.phone}" placeholder="Phone" class="w-full border rounded-lg px-3 py-2">
+
+                <input name="address" th:value="${profile.address}" placeholder="Address" class="w-full border rounded-lg px-3 py-2">
+
+                <input type="file" name="imageFile" class="w-full border rounded-lg px-3 py-2">
+
+            </div>
+
+            <div class="flex justify-end gap-3 mt-6">
+                <button type="button" onclick="closeEdit()" class="px-4 py-2 rounded bg-gray-200">Cancel</button>
+                <button type="submit" class="px-5 py-2 rounded bg-green-600 text-white">Save</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.08);display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+    .profile-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .card-title{font-weight:600;color:#15803d;margin-bottom:.75rem}
+    .badge{background:#dcfce7;color:#166534;font-size:.75rem;padding:.25rem .6rem;border-radius:999px;font-weight:600}
+    .animate-fade{animation:fade .4s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+    .animate-scale{animation:scale .3s ease}
+    @keyframes scale{from{opacity:0;transform:scale(.9)}to{opacity:1}}
+</style>
+
+<script>
+    function openEdit(){ document.getElementById("editModal").classList.remove("hidden"); }
+    function closeEdit(){ document.getElementById("editModal").classList.add("hidden"); }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Buyer Dashboard | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<!-- ================= TOP NAVBAR ================= -->
+<header class="bg-gradient-to-r from-green-700 to-green-600 px-6 py-4 flex justify-between items-center shadow sticky top-0 z-40">
+
+    <h1 class="text-xl font-semibold text-white">🛒 Smart Agri Marketplace</h1>
+
+    <div class="flex items-center gap-3 text-white">
+        <span class="text-sm" th:text="${username}">Buyer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700 flex items-center justify-center font-bold shadow"
+             th:text="${#strings.substring(username,0,1)}">B</div>
+    </div>
+</header>
+
+<div class="flex">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium hidden md:block">
+        <div class="text-green-700 font-semibold mb-4 border-b pb-3">🛒 Buyer Menu</div>
+        <a th:href="@{/buyer/dashboard}" class="menu active">🏠 Dashboard</a>
+        <a th:href="@{/buyer/marketplace}" class="menu">🥦 Marketplace</a>
+        <a th:href="@{/buyer/orders}" class="menu">📦 My Orders</a>
+        <a th:href="@{/buyer/payment}" class="menu">💳 Payment</a>
+        <a th:href="@{/buyer/complain}" class="menu">📮 Complaint Box</a>
+        <a th:href="@{/buyer/profile}" class="menu">👤 Profile</a>
+        <a th:href="@{/logout}" class="menu logout mt-6">🚪 Logout</a>
+    </aside>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <main class="flex-1 p-6 md:p-8 space-y-8 animate-fade">
+
+        <!-- WELCOME -->
+        <section class="bg-gradient-to-r from-green-600 to-green-500 text-white p-6 rounded-xl shadow-lg">
+            <h2 class="text-2xl font-semibold">Welcome back, <span th:text="${username}">Buyer</span> 👋</h2>
+            <p class="text-green-100 text-sm">Find fresh crops directly from trusted farmers.</p>
+        </section>
+
+        <!-- QUICK STATS (Dynamic) -->
+        <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="stat-card">📦<h3 th:text="${stats.activeOrders}">0</h3><p>Active Orders</p></div>
+            <div class="stat-card">🚚<h3 th:text="${stats.deliveredOrders}">0</h3><p>Delivered</p></div>
+            <div class="stat-card">⭐<h3 th:text="${stats.favoriteFarmers}">0</h3><p>Favorite Farmers</p></div>
+            <div class="stat-card">💰<h3>৳ <span th:text="${stats.totalSpent}">0</span></h3><p>Total Spent</p></div>
+        </section>
+
+        <!-- FAVORITE FARMERS -->
+        <section>
+            <h3 class="text-lg font-semibold text-green-700 mb-4">⭐ Your Favorite Farmers</h3>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div th:each="f : ${favoriteFarmers}" class="farmer-card">
+                    <h4 class="font-semibold" th:text="${f.name}">Farmer Name</h4>
+                    <p class="text-sm">Phone: <span th:text="${f.phone}"></span></p>
+                    <form th:action="@{/buyer/favorites/remove/{id}(id=${f.id})}" method="post">
+                        <button class="remove-btn">Remove</button>
+                    </form>
+                </div>
+
+                <div th:if="${#lists.isEmpty(favoriteFarmers)}" class="text-gray-500 text-sm">No favorite farmers yet.</div>
+            </div>
+        </section>
+
+        <!-- TRENDING + RECENT PRODUCTS -->
+        <section>
+            <h3 class="text-lg font-semibold text-green-700 mb-4">🔥 Trending & Recent Crops</h3>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+                <div class="product-card" th:each="p : ${recentProducts}">
+                    <h4 th:text="${p.cropName}">Crop</h4>
+                    <p>Farmer: <span th:text="${p.farmerName}"></span></p>
+                    <p class="price">৳ <span th:text="${p.pricePerKg}"></span> / kg</p>
+
+                    <img th:if="${p.imagePath!=null}" th:src="${p.imagePath}" class="w-full h-32 object-cover rounded mb-2">
+
+
+                    <form th:action="@{/buyer/favorites/add/{id}(id=${p.farmer.id})}" method="post">
+                        <button type="submit" class="fav-btn">⭐ Add Farmer</button>
+                    </form>
+
+
+                    <a th:href="@{/buyer/product/{id}(id=${p.id})}" class="buy-btn">View</a>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<style>
+    .menu{background:white;padding:.75rem 1rem;border-radius:.6rem;box-shadow:0 1px 3px rgba(0,0,0,.08);display:block}
+    .menu.active{background:#bbf7d0;font-weight:600;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .stat-card{background:linear-gradient(135deg,#dcfce7,#bbf7d0);padding:1.2rem;border-radius:.75rem;text-align:center}
+    .stat-card h3{font-size:1.3rem;font-weight:600;color:#166534}
+    .stat-card p{font-size:.8rem;color:#166534}
+
+    .product-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 6px 16px rgba(0,0,0,.08);transition:.3s}
+    .product-card:hover{transform:translateY(-5px);box-shadow:0 14px 28px rgba(0,0,0,.15)}
+    .price{color:#16a34a;font-weight:600;margin:.4rem 0}
+
+    .buy-btn{display:block;margin-top:.4rem;width:100%;background:#16a34a;color:white;padding:.45rem 0;border-radius:.5rem;text-align:center}
+    .buy-btn:hover{background:#15803d}
+
+    .fav-btn{margin-top:.3rem;background:#facc15;color:#92400e;padding:.3rem .6rem;border-radius:.4rem;font-size:.75rem}
+
+    .farmer-card{background:white;padding:1rem;border-radius:.6rem;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+    .remove-btn{margin-top:.3rem;background:#fee2e2;color:#dc2626;padding:.25rem .6rem;border-radius:.4rem;font-size:.7rem}
+
+    .animate-fade{animation:fade .5s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+</body>
+</html>

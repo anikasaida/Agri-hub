@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Land | Smart Agri</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-800">
+
+<header class="bg-green-700 px-6 py-4 flex justify-between items-center shadow">
+    <h1 class="text-xl font-semibold text-white">🌾 Smart Agri | Farmer Panel</h1>
+    <div class="flex items-center gap-3">
+        <span class="text-green-100 text-sm">Farmer</span>
+        <div class="w-9 h-9 rounded-full bg-white text-green-700
+            flex items-center justify-center font-bold"
+             th:text="${userInitial}">
+            F
+        </div>
+    </div>
+</header>
+
+
+<div class="flex">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 bg-green-50 border-r min-h-screen px-5 py-6 space-y-3 text-sm font-medium">
+        <div class="text-green-700 font-semibold mb-3 border-b pb-3">🌾 Farmer Menu</div>
+
+        <a th:href="@{/farmer/dashboard}" class="menu">🏠 Dashboard</a>
+        <a th:href="@{/farmer/crops}" class="menu ">🌱 My Crops</a>
+        <a th:href="@{/farmer/land}" class="menu active">🗺️ My Land</a>
+        <a th:href="@{/farmer/marketplace}" class="menu">🛒 Marketplace</a>
+        <a th:href="@{/farmer/rent}" class="menu">🚜 Rent Equipment</a>
+        <a th:href="@{/farmer/income}" class="menu">💰 Income & Expense</a>
+        <a th:href="@{/farmer/notifications}" class="menu">🔔 Notifications</a>
+        <a th:href="@{/farmer/profile}" class="menu">👤 Profile</a>
+
+        <a th:href="@{/logout}" class="menu logout">🚪 Logout</a>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="flex-1 p-6 space-y-8">
+
+        <section class="flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-semibold text-green-700">🗺️ My Land</h2>
+                <p class="text-sm text-gray-500">Manage land, soil & crop suitability</p>
+            </div>
+
+            <div class="flex gap-3">
+                <input id="searchLand" oninput="searchLand()" placeholder="Search..."
+                       class="border-2 border-green-300 rounded-lg px-4 py-2 text-sm"/>
+
+                <button onclick="openLandModal()"
+                        class="bg-green-600 text-white px-4 py-2 rounded-lg shadow">
+                    + Add Land
+                </button>
+            </div>
+        </section>
+
+        <section id="landGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- Thymeleaf loop -->
+            <div class="land-card" th:each="land : ${lands}"
+                 th:attr="data-search=${land.name + ' ' + land.soilType + ' ' + land.location}">
+
+                <div class="flex justify-between items-center mb-2">
+                    <h3 class="font-semibold text-green-700" th:text="${land.name}"></h3>
+                    <span class="badge green" th:text="${land.status}"></span>
+                </div>
+
+                <p class="text-sm">📏 Area: <span th:text="${land.area}"></span> </p>
+                <p class="text-sm">🌱 Soil: <span th:text="${land.soilType}"></span></p>
+                <p class="text-sm mb-2">📍 <span th:text="${land.location}"></span></p>
+
+                <p class="text-xs text-gray-500 mb-2" th:text="${land.description}"></p>
+
+                <div class="text-xs text-green-700 font-semibold mb-1">🌾 Assigned Crops</div>
+                <div class="text-xs text-gray-600 mb-3">
+                    <span th:if="${#lists.isEmpty(land.crops)}">No crops yet</span>
+                    <span th:each="c : ${land.crops}" th:text="${c.cropName + ' '}"></span>
+                </div>
+
+                <div class="flex justify-end gap-3">
+                    <button onclick="editLand(this)"
+                            th:data-id="${land.id}"
+                            th:data-name="${land.name}"
+                            th:data-area="${land.area}"
+                            th:data-soil="${land.soilType}"
+                            th:data-location="${land.location}"
+                            th:data-desc="${land.description}"
+                            class="text-blue-600 text-sm">✏ Edit</button>
+
+                    <a th:href="@{/farmer/land/delete/{id}(id=${land.id})}"
+                       class="text-red-600 text-sm">🗑 Delete</a>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+<!-- MODAL -->
+<div id="landModal" class="fixed inset-0 bg-black/40 hidden flex items-center justify-center z-50">
+    <div class="bg-white w-full max-w-lg rounded-xl p-6">
+
+        <h3 class="text-lg font-semibold mb-3 text-green-700">Land Form</h3>
+
+        <form method="post" th:action="@{/farmer/land/save}">
+            <input type="hidden" name="id" id="landId"/>
+
+            <input name="name" id="landName" placeholder="Land name" class="input mb-2"/>
+            <input name="area" id="landArea" type="number" step="0.01"
+                   placeholder="Area (hectare)" class="input mb-2" required/>
+
+            <select name="soilType" id="soilType" class="input mb-2">
+                <option>Loamy</option><option>Sandy</option><option>Clay</option><option>Silty</option>
+            </select>
+
+            <input name="location" id="landLocation" placeholder="Location" class="input mb-2"/>
+            <textarea name="description" id="landDesc" placeholder="Description" class="input"></textarea>
+
+            <div class="flex justify-end gap-3 mt-4">
+                <button type="button" onclick="closeLandModal()" class="btn-gray">Cancel</button>
+                <button type="submit" class="btn-green">Save</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<style>
+    .menu{display:block;background:white;padding:.75rem 1rem;border-radius:.6rem}
+    .menu.active{background:#bbf7d0;border-left:4px solid #22c55e}
+    .menu.logout{background:#fee2e2;color:#dc2626}
+
+    .land-card{background:white;padding:1.25rem;border-radius:.75rem;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+    .badge.green{background:#dcfce7;color:#166534;font-size:.65rem;padding:.2rem .5rem;border-radius:999px}
+    .input{width:100%;border:1px solid #d1d5db;padding:.5rem;border-radius:.4rem}
+    .btn-green{background:#16a34a;color:white;padding:.5rem 1rem;border-radius:.4rem}
+    .btn-gray{background:#e5e7eb;padding:.5rem 1rem;border-radius:.4rem}
+</style>
+
+<script>
+    function openLandModal(){
+        document.getElementById("landModal").classList.remove("hidden");
+    }
+
+    function closeLandModal(){
+        document.getElementById("landModal").classList.add("hidden");
+        document.getElementById("landId").value="";
+    }
+
+    function editLand(btn){
+        openLandModal();
+        landId.value=btn.dataset.id;
+        landName.value=btn.dataset.name;
+        landArea.value=btn.dataset.area;
+        soilType.value=btn.dataset.soil;
+        landLocation.value=btn.dataset.location;
+        landDesc.value=btn.dataset.desc;
+    }
+
+    function searchLand(){
+        const k=document.getElementById("searchLand").value.toLowerCase();
+        document.querySelectorAll(".land-card").forEach(c=>{
+            c.style.display=c.dataset.search.toLowerCase().includes(k)?"":"none";
+        });
+    }
+
+    function openLogoutModal(){alert("Logout later via Spring Security");}
+</script>
+
+</body>
+</html>

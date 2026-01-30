@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Agro Platform</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        .fade-up {
+            animation: fadeUp 0.8s ease-in-out;
+        }
+        @keyframes fadeUp {
+            from {opacity:0; transform: translateY(30px);}
+            to {opacity:1; transform: translateY(0);}
+        }
+    </style>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- 🔹 NAVBAR -->
+<nav class="bg-green-600 text-white">
+    <div class="max-w-7xl mx-auto px-4 flex justify-between items-center h-16">
+        <h1 class="font-bold text-xl">
+            <a th:href="@{/}">🌿 AGRO</a>
+        </h1>
+
+        <div class="hidden md:flex gap-6">
+            <a href="#" class="hover:text-gray-200">Home</a>
+            <a href="#farmers" class="hover:text-gray-200">Farmers</a>
+            <a href="#renters" class="hover:text-gray-200">Rent</a>
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button"
+                    onclick="openRoleModal('login')"
+                    class="bg-white text-green-600 px-3 py-1 rounded">
+                Login
+            </button>
+            <button type="button"
+                    onclick="openRoleModal('register')"
+                    class="border px-3 py-1 rounded">
+                Register
+            </button>
+        </div>
+    </div>
+</nav>
+
+<!-- 🔹 HERO -->
+<section class="bg-[url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6')]
+               bg-cover bg-center h-[300px] flex items-center">
+    <div class="bg-black/50 w-full h-full flex items-center">
+        <div class="max-w-7xl mx-auto px-4 text-white fade-up">
+            <h2 class="text-3xl md:text-4xl font-bold">
+                Farmer & Equipment Marketplace
+            </h2>
+            <p class="mt-2">Direct from farmer | Easy rent system</p>
+        </div>
+    </div>
+</section>
+<!-- FARMERS -->
+<section id="farmers" class="max-w-7xl mx-auto px-4 my-12 fade-up">
+    <h3 class="text-2xl font-bold mb-6">👨‍🌾 Farmer Products</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        <!-- CARD -->
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/rice.jpeg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Rice</h4>
+                <p class="text-green-600 font-bold">৳40 / kg</p>
+                <small>📍 Rajshahi</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/potato.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Potato</h4>
+                <p class="text-green-600 font-bold">৳25 / kg</p>
+                <small>📍 Bogura</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/onion.png" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Onion</h4>
+                <p class="text-green-600 font-bold">৳45 / kg</p>
+                <small>📍 Pabna</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/tomato.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Tomato</h4>
+                <p class="text-green-600 font-bold">৳30 / kg</p>
+                <small>📍 Jessore</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/wheat.jpeg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Wheat</h4>
+                <p class="text-green-600 font-bold">৳35 / kg</p>
+                <small>📍 Rangpur</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/apple.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Apple</h4>
+                <p class="text-green-600 font-bold">৳300 / kg</p>
+                <small>📍 Kushtia</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 🔹 RENTER POSTS -->
+<section id="renters" class="max-w-7xl mx-auto px-4 my-12 fade-up">
+    <h3 class="text-2xl font-bold mb-6">🚜 Rent Equipment</h3>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/tractor.webp" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Tractor</h4>
+                <p class="text-blue-600 font-bold">৳2000 / day</p>
+                <small>📍 Dinajpur</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/harvester.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Harvester</h4>
+                <p class="text-blue-600 font-bold">৳3500 / day</p>
+                <small>📍 Rajshahi</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/plough-machine.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Plough Machine</h4>
+                <p class="text-blue-600 font-bold">৳1200 / day</p>
+                <small>📍 Bogura</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/seed-drill.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Seed Drill</h4>
+                <p class="text-blue-600 font-bold">৳1500 / day</p>
+                <small>📍 Rangpur</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/sprayer.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Sprayer</h4>
+                <p class="text-blue-600 font-bold">৳800 / day</p>
+                <small>📍 Jessore</small>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow hover:shadow-lg transition">
+            <img src="/assets/thresher.jpg" class="h-48 w-full object-cover rounded-t-xl">
+            <div class="p-4">
+                <h4 class="font-semibold">Thresher</h4>
+                <p class="text-blue-600 font-bold">৳1800 / day</p>
+                <small>📍 Pabna</small>
+            </div>
+        </div>
+
+    </div>
+</section>
+<!-- 🔻 FOOTER -->
+<footer class="bg-gray-900 text-gray-300 mt-12">
+    <div class="text-center py-6">
+        © <span th:text="${#dates.year(#dates.createNow())}"></span> Agro Platform
+    </div>
+</footer>
+
+<!-- 🔹 ROLE SELECTION MODAL -->
+<div id="roleModal"
+     class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 w-[90%] max-w-md text-center">
+
+        <h3 class="text-xl font-bold mb-4">Choose Your Role</h3>
+
+        <div class="space-y-3">
+            <button onclick="goToPage('FARMER')"
+                    class="w-full bg-green-600 text-white py-2 rounded">
+                👨‍🌾 Farmer
+            </button>
+            <button onclick="goToPage('RENTER')"
+                    class="w-full bg-yellow-500 text-white py-2 rounded">
+                🚜 Renter
+            </button>
+            <button onclick="goToPage('BUYER')"
+                    class="w-full bg-blue-600 text-white py-2 rounded">
+                🛒 Buyer
+            </button>
+            <button onclick="goToPage('ADMIN')"
+                    class="w-full bg-orange-600 text-white py-2 rounded">
+                👑 Admin
+            </button>
+        </div>
+
+        <button onclick="closeRoleModal()" class="mt-4 text-red-600">
+            Cancel
+        </button>
+    </div>
+</div>
+
+<!-- 🔹 JS -->
+<script th:inline="javascript">
+    let actionType = 'login';
+
+    function openRoleModal(type) {
+        actionType = type;
+        document.getElementById('roleModal').classList.remove('hidden');
+        document.getElementById('roleModal').classList.add('flex');
+    }
+
+    function closeRoleModal() {
+        document.getElementById('roleModal').classList.add('hidden');
+    }
+
+    function goToPage(role) {
+        window.location.href = '/' + actionType + '?role=' + role;
+    }
+</script>
+
+</body>
+</html>
